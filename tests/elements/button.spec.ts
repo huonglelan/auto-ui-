@@ -30,7 +30,7 @@ test('verify button is clickable', async ({ page }) => {
   await expect(page.getByText('Button Icon button was clicked!')).toBeVisible();
 });
 
-async function clickButtonByLabel(label: string, page: Page) {
+export async function clickButtonByLabel(label: string, page: Page) {
   // let divButtonXpath = `//div[@role="button" and normalize-space()='${label}']`;
   // let inputXpath = `//input[@type="button" and @value='${label}']`;
   // let buttonXpath = `//button[normalize-space()='${label}']`;
