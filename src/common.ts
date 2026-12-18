@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import * as path from 'path';
 
 export async function clickButtonByLabel(label: string, page: Page) {
     await page.getByRole('button', {name: label}).click();
@@ -10,4 +11,44 @@ export async function inputTextByLable(label: string, input: string, page: Page)
     await inputLocator.click();
     await inputLocator.clear();
     await inputLocator.fill(input);
+}
+
+export async function selectMenuByLabel(label: string, page: Page) {
+    let xpath = `//div[contains(concat(' ',@class,' '),' admin-nav ')]//a[normalize-space()='${label}']`;
+    await page.locator(xpath).click();
+}
+
+export async function selectRadioOptionByLabel(label: string, option: string, page: Page) {
+    let xpath = `(//label[normalize-space()='${label}']//following::label[normalize-space()='${option}'])[1]`;
+    await page.locator(xpath).click();
+    
+}
+
+export async function selectDropdownOptionByLabel(label: string, option: string, page: Page){
+    let xpath = `(//*[normalize-space(text())='${label}']/following::select)[1]`;
+    await page.locator(xpath).selectOption({label: option});
+
+}
+
+export async function selectCategoryByLabel(category: string, page: Page) {
+    await page.getByRole('link', {name:'Select category'}).click();
+    let searchCtegoriesLocator = page.getByPlaceholder('Search categories');
+    await searchCtegoriesLocator.click();
+    await searchCtegoriesLocator.clear();
+    await searchCtegoriesLocator.fill(category);
+    await page.keyboard.press('Enter');
+    let categoryButtonXpath = `(//h3[normalize-space()='${category}']//following::button[normalize-space()='Select'])[1]`;
+    await page.locator(categoryButtonXpath).click();
+}
+
+export async function uploadFileByLabel(label: string, filePath: string, page: Page) {
+  const absolutePath = path.join(process.cwd(), filePath);
+  const uploadXpath = `(//h2[normalize-space()='${label}']//following::input[@type='file'])[1]`;
+  await page.locator(uploadXpath).setInputFiles(absolutePath);
+}
+
+export async function verifyNotificationMessage(message: string, page: Page) {
+    let xpath = `//div[@role='alert' and normalize-space()='${message}']`;
+    await expect(page.locator(xpath)).toBeVisible();
+    
 }
