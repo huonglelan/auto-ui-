@@ -1,5 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
-import { clickButtonByLabel, inputTextByLable, selectCategoryByLabel, selectDropdownOptionByLabel, selectMenuByLabel, selectRadioOptionByLabel, uploadFileByLabel, verifyNotificationMessage } from '../../src/common';
+import { clickButtonByLabel, GetInputValueByLable, inputTextByLable, selectDropdownOptionByLabel, selectMenuByLabel, selectRadioOptionByLabel, uploadFileByLabel, verifyNotificationMessage } from '../../src/common';
+import { selectCategoryByLabel } from '../../src/new-product-page';
+import { searchProductByKeyword, viewProductByName } from '../../src/products-page';
 
 test('verify login succesfull', async ({ page }) => {
     await page.goto('http://localhost:3000/admin/login');
@@ -18,12 +20,14 @@ test('verify login succesfull', async ({ page }) => {
     //7. Verify it's on page New Product
     await expect(page.getByText('Create a new product')).toBeVisible();
     //8. Input values
-    await inputTextByLable('Name', 'Nike', page);
-    await inputTextByLable('SKU', 'SKU-1234567890', page);
+    const random = new Date().getTime();
+    let productName = `Nike - ${random}`; //khi su dung > 3 lan thi moi dat ten bien
+    await inputTextByLable('Name', productName, page);
+    await inputTextByLable('SKU', `SKU-${random}`, page);
     await inputTextByLable('Price', '200', page);
     await inputTextByLable('Weight', '0.1', page);
     await inputTextByLable('Quantity', '1', page);
-    await inputTextByLable('Url key', 'giay-nike', page);
+    await inputTextByLable('Url key', `giay-nike-${random}`, page);
     await inputTextByLable('Meta title', 'Meta title', page);
     await inputTextByLable('Meta keywords', 'Meta keywords', page);
     await inputTextByLable('Meta description', 'Meta description', page);
@@ -39,4 +43,19 @@ test('verify login succesfull', async ({ page }) => {
     await clickButtonByLabel('Save', page);
     await verifyNotificationMessage('Product saved successfully!', page);
     await page.waitForTimeout(3000);
+    await selectMenuByLabel('Products', page);
+    await searchProductByKeyword(random.toString(), page);
+    await viewProductByName(productName, page);
+    await expect(page.getByText(`Editing ${productName}`)).toBeVisible();
+    expect(await GetInputValueByLable('Name', page)).toEqual(productName);
+    expect(await GetInputValueByLable('SKU', page)).toEqual(`SKU-${random}`);
+    expect(await GetInputValueByLable('Price', page)).toEqual('200');
+    expect(await GetInputValueByLable('Weight', page)).toEqual('0.1');
+    expect(await GetInputValueByLable('Quantity', page)).toEqual('1');
+    expect(await GetInputValueByLable('Url key', page)).toEqual(`giay-nike-${random}`);
+    expect(await GetInputValueByLable('Meta title', page)).toEqual('Meta title');
+    expect(await GetInputValueByLable('Meta keywords', page)).toEqual('Meta keywords');
+    expect(await GetInputValueByLable('Meta description', page)).toEqual('Meta description');
+    //verify radio -> check ischecked / hoac get class
+
 });

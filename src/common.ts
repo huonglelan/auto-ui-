@@ -13,6 +13,12 @@ export async function inputTextByLable(label: string, input: string, page: Page)
     await inputLocator.fill(input);
 }
 
+export async function GetInputValueByLable(label: string, page: Page) {
+    let xpath = `//label[normalize-space()='${label}']//following::*[self::input or self::textarea][1]`;
+    let inputLocator = page.locator(xpath);
+    return await inputLocator.inputValue();
+}
+
 export async function selectMenuByLabel(label: string, page: Page) {
     let xpath = `//div[contains(concat(' ',@class,' '),' admin-nav ')]//a[normalize-space()='${label}']`;
     await page.locator(xpath).click();
@@ -28,17 +34,6 @@ export async function selectDropdownOptionByLabel(label: string, option: string,
     let xpath = `(//*[normalize-space(text())='${label}']/following::select)[1]`;
     await page.locator(xpath).selectOption({label: option});
 
-}
-
-export async function selectCategoryByLabel(category: string, page: Page) {
-    await page.getByRole('link', {name:'Select category'}).click();
-    let searchCtegoriesLocator = page.getByPlaceholder('Search categories');
-    await searchCtegoriesLocator.click();
-    await searchCtegoriesLocator.clear();
-    await searchCtegoriesLocator.fill(category);
-    await page.keyboard.press('Enter');
-    let categoryButtonXpath = `(//h3[normalize-space()='${category}']//following::button[normalize-space()='Select'])[1]`;
-    await page.locator(categoryButtonXpath).click();
 }
 
 export async function uploadFileByLabel(label: string, filePath: string, page: Page) {
