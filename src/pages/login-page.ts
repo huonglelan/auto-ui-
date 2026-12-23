@@ -9,4 +9,10 @@ export class LoginPage extends CommonPage{
     async onPage() {
         await expect (this.page.locator('.admin-login-form')).toBeVisible();
     }
+
+    async login() {
+        await this.inputTextByLable('Email', 'test@gmail.com');
+        await this.inputTextByLable('Password', '1234567890');
+        await this.clickButtonByLabel('SIGN IN');
+    }
 }
