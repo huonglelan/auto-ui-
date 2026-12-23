@@ -3,11 +3,13 @@
 import { expect, Page } from '@playwright/test';
 import * as path from 'path';
 
-export class CommonPage {
+export abstract class CommonPage { //khi đã abtract rồi thì không ai có thể new CommonPage được nữa
     page: Page;
     constructor(page: Page){
         this.page = page;
     }
+
+    abstract onPage(): void; //khi extend class từ commonPage bắt buộc phải có onPage
 
     async clickButtonByLabel(label: string) {
         await this.page.getByRole('button', {name: label}).click();
