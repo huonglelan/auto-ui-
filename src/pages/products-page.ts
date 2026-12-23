@@ -1,10 +1,9 @@
 import { Page } from '@playwright/test';
+import { CommonPage } from './common-page';
 
-export class ProductPage{
-    page: Page;
-
+export class ProductPage extends CommonPage{
     constructor(page: Page){
-        this.page = page;
+        super(page);
     }
 
     async searchProductByKeyword(keyword: string) {
