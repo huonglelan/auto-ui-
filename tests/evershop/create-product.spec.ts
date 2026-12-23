@@ -13,21 +13,13 @@ test('verify login succesfull', async ({ page }) => {
     let editProductPage = new EditProductPage(page);
 
     await page.goto('http://localhost:3000/admin/login');
-    //1. Validate page is displayed
-    await expect (page.locator('.admin-login-form')).toBeVisible();
-    //2. Input email
+    await loginPage.onPage();
     await loginPage.inputTextByLable('Email', 'test@gmail.com');
-    //3. Input password
     await loginPage.inputTextByLable('Password', '1234567890');
-    //4. Click sign in
     await loginPage.clickButtonByLabel('SIGN IN');
-    //5. verify it's on home page
-    await expect(page.getByText('Sale Statistics')).toBeVisible(); 
-    //6. Select menu "New Product"
+    await dashboardPage.onPage();
     await dashboardPage.selectMenuByLabel('New Product');
-    //7. Verify it's on page New Product
-    await expect(page.getByText('Create a new product')).toBeVisible();
-    //8. Input values
+    await newProductPage.onPage();
     const random = new Date().getTime();
     let productName = `Nike - ${random}`; //khi su dung > 3 lan thi moi dat ten bien
     await newProductPage.inputTextByLable('Name', productName);
@@ -51,9 +43,10 @@ test('verify login succesfull', async ({ page }) => {
     await newProductPage.clickButtonByLabel('Save');
     await newProductPage.verifyNotificationMessage('Product saved successfully!');
     await productPage.selectMenuByLabel('Products');
+    await productPage.onPage();
     await productPage.searchProductByKeyword(random.toString());
     await productPage.viewProductByName(productName);
-    await expect(page.getByText(`Editing ${productName}`)).toBeVisible();
+    await editProductPage.oneEditPage(productName);
     expect(await editProductPage.GetInputValueByLable('Name')).toEqual(productName);
     expect(await editProductPage.GetInputValueByLable('SKU')).toEqual(`SKU-${random}`);
     expect(await editProductPage.GetInputValueByLable('Price')).toEqual('200');
