@@ -1,4 +1,4 @@
-import { expect, Page } from '@playwright/test';
+import { expect, Page, request } from '@playwright/test';
 import { NewProductPage } from "./new-product-page";
 
 export class EditProductPage extends NewProductPage{
@@ -8,5 +8,26 @@ export class EditProductPage extends NewProductPage{
 
     async oneEditPage(productName: string) {
         await expect(this.page.getByText(`Editing ${productName}`)).toBeVisible();
+    }
+
+    getProductId(){
+        //http://localhost:3000/admin/products/edit/29768d34-5dde-45bc-b2c3-589897ad2e1e
+        let url = this.page.url();
+        let urlPiecies = url.split('/');
+        return urlPiecies[urlPiecies.length - 1];
+    }
+
+    async deleteProductByApi(){
+        let productId = this.getProductId()
+        let cookies = await this.page.context().cookies();
+        let asid = cookies.find(obj=> obj.name == 'asid');
+        let sid = cookies.find(ojb=> ojb.name == 'sid')
+        let requestCookie = `asid=${asid?.value};sid=${sid?.value};`
+        let req = await request.newContext();
+        await req.delete(`http://localhost:3000/api/products/${productId}`, {
+            headers: {
+                'Cookie': requestCookie
+            }
+        });
     }
 }

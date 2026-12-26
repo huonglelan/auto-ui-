@@ -23,7 +23,7 @@ test.beforeEach('Before each', async ({ page }) => {
     await dashboardPage.onPage();
 })
 
-test('verify login succesfull', async ({}) => {
+test('verify login succesfull', async ({ page, request }) => {
     await dashboardPage.selectMenuByLabel('New Product');
     await newProductPage.onPage();
     const random = new Date().getTime();
@@ -63,7 +63,7 @@ test('verify login succesfull', async ({}) => {
     expect(await editProductPage.GetInputValueByLable('Meta keywords')).toEqual('Meta keywords');
     expect(await editProductPage.GetInputValueByLable('Meta description')).toEqual('Meta description');
     //verify radio -> check ischecked / hoac get class
-
+    await editProductPage.deleteProductByApi();
 });
 
 test('verify login succesfull2', async ({}) => {
