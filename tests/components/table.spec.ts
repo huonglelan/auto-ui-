@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { expectedTableData } from '../../data/img/table/table-test-data';
+import { expectedTableData } from '../../data/table/table-test-data';
 
 test('verify table', async ({ page }) => {
   await page.goto('https://test-with-me-app.vercel.app/learning/web-elements/components/table');

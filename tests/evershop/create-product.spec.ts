@@ -23,7 +23,7 @@ test.beforeEach('Before each', async ({ page }) => {
     await dashboardPage.onPage();
 })
 
-test('verify login succesfull', async ({ page, request }) => {
+test('Verify create product succesfull', async ({ page, request }) => {
     await dashboardPage.selectMenuByLabel('New Product');
     await newProductPage.onPage();
     const random = new Date().getTime();
@@ -66,7 +66,7 @@ test('verify login succesfull', async ({ page, request }) => {
     await editProductPage.deleteProductByApi();
 });
 
-test('verify login succesfull2', async ({}) => {
+test('Verify create product succesfull2', async ({}) => {
     await dashboardPage.selectMenuByLabel('New Product');
     await newProductPage.onPage();
     const random = new Date().getTime();
