@@ -108,3 +108,46 @@ test('Verify create product succesfull2', async ({}) => {
     //verify radio -> check ischecked / hoac get class
 
 });
+
+test('Verify create product failed by server error', async ({ page}) => {
+    await dashboardPage.selectMenuByLabel('New Product');
+    await newProductPage.onPage();
+    const random = new Date().getTime();
+    let productName = `Nike - ${random}`; //khi su dung > 3 lan thi moi dat ten bien
+    await newProductPage.inputTextByLable('Name', productName);
+    await newProductPage.inputTextByLable('SKU', `SKU-${random}`);
+    await newProductPage.inputTextByLable('Price', '200');
+    await newProductPage.inputTextByLable('Weight', '0.1');
+    await newProductPage.inputTextByLable('Quantity', '1');
+    await newProductPage.inputTextByLable('Url key', `giay-nike-${random}`);
+    await newProductPage.inputTextByLable('Meta title', 'Meta title');
+    await newProductPage.inputTextByLable('Meta keywords', 'Meta keywords');
+    await newProductPage.inputTextByLable('Meta description', 'Meta description');
+    await newProductPage.selectRadioOptionByLabel('Status', 'Disabled');
+    await newProductPage.selectRadioOptionByLabel('Visibility', 'Not visible');
+    await newProductPage.selectRadioOptionByLabel('Manage stock?', 'No');
+    await newProductPage.selectRadioOptionByLabel('Stock availability', 'No');
+    await newProductPage.selectDropdownOptionByLabel('Tax class', 'Taxable Goods');
+    await newProductPage.selectDropdownOptionByLabel('Color', 'Black');
+    await newProductPage.selectDropdownOptionByLabel('Size', 'XL');
+    await newProductPage.selectCategoryByLabel('Men');
+    await newProductPage.uploadFileByLabel('Media', 'data/img/nike_white_black.webp');
+
+
+    page.route('**/api/products', async route => {
+        await route.fulfill({
+            status: 500,
+            contentType: 'application/json',
+            json: {
+                error: {
+                    status: 500,
+                    message: "Detailed error message describing what went wrong"
+                }
+            }
+        })
+
+    })
+
+    await newProductPage.clickButtonByLabel('Save');
+    await newProductPage.verifyNotificationMessage('Detailed error message describing what went wrong');
+});
