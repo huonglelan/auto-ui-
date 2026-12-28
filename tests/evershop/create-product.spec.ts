@@ -1,18 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
-import { LOGIN_URL } from '../../src/utils/constants-utils';
-import { UiManager } from '../../src/pages/ui-manager';
+import { adminTest } from '../../src/fixtures/admin-fixture';
 
-let ui: UiManager;
-
-test.beforeEach('Before each', async ({ page }) => {
-    ui = new UiManager(page);
-    await page.goto(LOGIN_URL);
-    await ui.loginPage.onPage();
-    await ui.loginPage.login();
-    await ui.dashboardPage.onPage();
-})
-
-test('Verify create product succesfull', async ({ page, request }) => {
+adminTest('Verify create product succesfull', async ({ ui }) => {
     await ui.dashboardPage.selectMenuByLabel('New Product');
     await ui.newProductPage.onPage();
     const random = new Date().getTime();
@@ -55,7 +44,7 @@ test('Verify create product succesfull', async ({ page, request }) => {
     await ui.editProductPage.deleteProductByApi();
 });
 
-test('Verify create product failed by server error', async ({ page}) => {
+adminTest('Verify create product failed by server error', async ({ ui }) => {
     await ui.dashboardPage.selectMenuByLabel('New Product');
     await ui.newProductPage.onPage();
     const random = new Date().getTime();
@@ -80,7 +69,7 @@ test('Verify create product failed by server error', async ({ page}) => {
     await ui.newProductPage.uploadFileByLabel('Media', 'data/img/nike_white_black.webp');
 
 
-    page.route('**/api/products', async route => {
+    ui.page.route('**/api/products', async route => {
         await route.fulfill({
             status: 500,
             contentType: 'application/json',

@@ -20,10 +20,7 @@ export class EditProductPage extends NewProductPage{
 
     async deleteProductByApi(){
         let productId = this.getProductId()
-        let cookies = await this.page.context().cookies();
-        let asid = cookies.find(obj=> obj.name == 'asid');
-        let sid = cookies.find(ojb=> ojb.name == 'sid')
-        let requestCookie = `asid=${asid?.value};sid=${sid?.value};`
+        let requestCookie = await this.getCookies();
         let req = await request.newContext();
         await req.delete(`${BASE_URL}/api/products/${productId}`, {
             headers: {

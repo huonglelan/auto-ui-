@@ -1,24 +1,8 @@
 import { test, expect, Page } from '@playwright/test';
-import { NewProductPage} from '../../src/pages/new-product-page';
-import { ProductPage} from '../../src/pages/products-page';
-import { LoginPage } from '../../src/pages/login-page';
-import { DashboardPage } from '../../src/pages/dashboard';
-import { EditProductPage } from '../../src/pages/edit-product-page';
 import createProductBody from '../../data/products/create-new-product-data.json'
-import { LOGIN_URL } from '../../src/utils/constants-utils';
-import { UiManager } from '../../src/pages/ui-manager';
+import { adminTest } from '../../src/fixtures/admin-fixture';
 
-let ui: UiManager;
-
-test.beforeEach('Before each', async ({ page }) => {
-    ui = new UiManager(page);
-    await page.goto(LOGIN_URL);
-    await ui.loginPage.onPage();
-    await ui.loginPage.login()
-    await ui.dashboardPage.onPage();
-})
-
-test('verify edit product succesfull', async ({ }) => {
+adminTest('verify edit product succesfull', async ({ui}) => {
     let productData = await ui.newProductPage.createProductApi(createProductBody)
     await ui.productPage.selectMenuByLabel('Products');
     await ui.productPage.onPage();
