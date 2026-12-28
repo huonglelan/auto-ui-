@@ -6,49 +6,42 @@ import { DashboardPage } from '../../src/pages/dashboard';
 import { EditProductPage } from '../../src/pages/edit-product-page';
 import createProductBody from '../../data/products/create-new-product-data.json'
 import { LOGIN_URL } from '../../src/utils/constants-utils';
+import { UiManager } from '../../src/pages/ui-manager';
 
-let loginPage: LoginPage;
-let dashboardPage: DashboardPage;
-let newProductPage: NewProductPage;
-let productPage: ProductPage;
-let editProductPage: EditProductPage;
+let ui: UiManager;
 
 test.beforeEach('Before each', async ({ page }) => {
-    loginPage = new LoginPage(page);
-    dashboardPage = new DashboardPage(page);
-    newProductPage = new NewProductPage(page);
-    productPage = new ProductPage(page);
-    editProductPage = new EditProductPage(page);
+    ui = new UiManager(page);
     await page.goto(LOGIN_URL);
-    await loginPage.onPage();
-    await loginPage.login()
-    await dashboardPage.onPage();
+    await ui.loginPage.onPage();
+    await ui.loginPage.login()
+    await ui.dashboardPage.onPage();
 })
 
 test('verify edit product succesfull', async ({ }) => {
-    let productData = await newProductPage.createProductApi(createProductBody)
-    await productPage.selectMenuByLabel('Products');
-    await productPage.onPage();
-    await productPage.searchProductByKeyword(productData.random.toString());
-    await productPage.viewProductByName(productData.requestBody.name);
-    await editProductPage.oneEditPage(productData.requestBody.name);
-    await editProductPage.inputTextByLable('Name', `${productData.requestBody.name}-edited`);
-    await editProductPage.clickButtonByLabel('Save');
-    await editProductPage.verifyNotificationMessage('Product saved successfully!');
+    let productData = await ui.newProductPage.createProductApi(createProductBody)
+    await ui.productPage.selectMenuByLabel('Products');
+    await ui.productPage.onPage();
+    await ui.productPage.searchProductByKeyword(productData.random.toString());
+    await ui.productPage.viewProductByName(productData.requestBody.name);
+    await ui.editProductPage.oneEditPage(productData.requestBody.name);
+    await ui.editProductPage.inputTextByLable('Name', `${productData.requestBody.name}-edited`);
+    await ui.editProductPage.clickButtonByLabel('Save');
+    await ui.editProductPage.verifyNotificationMessage('Product saved successfully!');
     //Sau khi edit thành công -> verfiy màn hình danh sách -> verfiy chi tiết 
-    await productPage.selectMenuByLabel('Products');
-    await productPage.onPage();
-    await productPage.searchProductByKeyword(productData.random.toString());
-    await productPage.viewProductByName(`${productData.requestBody.name}-edited`);
-    expect(await editProductPage.GetInputValueByLable('Name')).toEqual(`${productData.requestBody.name}-edited`);
-    expect(await editProductPage.GetInputValueByLable('SKU')).toEqual(`SKU-${productData.random}`);
-    expect(await editProductPage.GetInputValueByLable('Price')).toEqual('200');
-    expect(await editProductPage.GetInputValueByLable('Weight')).toEqual('0.1');
-    expect(await editProductPage.GetInputValueByLable('Quantity')).toEqual('1');
-    expect(await editProductPage.GetInputValueByLable('Url key')).toEqual(`nike-${productData.random}`);
-    expect(await editProductPage.GetInputValueByLable('Meta title')).toEqual('Meta title');
-    expect(await editProductPage.GetInputValueByLable('Meta keywords')).toEqual('Meta keywords');
-    expect(await editProductPage.GetInputValueByLable('Meta description')).toEqual('Meta description');
-    await editProductPage.deleteProductByApi();
+    await ui.productPage.selectMenuByLabel('Products');
+    await ui.productPage.onPage();
+    await ui.productPage.searchProductByKeyword(productData.random.toString());
+    await ui.productPage.viewProductByName(`${productData.requestBody.name}-edited`);
+    expect(await ui.editProductPage.GetInputValueByLable('Name')).toEqual(`${productData.requestBody.name}-edited`);
+    expect(await ui.editProductPage.GetInputValueByLable('SKU')).toEqual(`SKU-${productData.random}`);
+    expect(await ui.editProductPage.GetInputValueByLable('Price')).toEqual('200');
+    expect(await ui.editProductPage.GetInputValueByLable('Weight')).toEqual('0.1');
+    expect(await ui.editProductPage.GetInputValueByLable('Quantity')).toEqual('1');
+    expect(await ui.editProductPage.GetInputValueByLable('Url key')).toEqual(`nike-${productData.random}`);
+    expect(await ui.editProductPage.GetInputValueByLable('Meta title')).toEqual('Meta title');
+    expect(await ui.editProductPage.GetInputValueByLable('Meta keywords')).toEqual('Meta keywords');
+    expect(await ui.editProductPage.GetInputValueByLable('Meta description')).toEqual('Meta description');
+    await ui.editProductPage.deleteProductByApi();
 });
 
