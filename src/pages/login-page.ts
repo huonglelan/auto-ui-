@@ -1,5 +1,6 @@
 import { expect, Page } from '@playwright/test';
 import { CommonPage } from './common-page';
+import { ADMIN_PASSWORD, ADMIN_USERNAME } from '../utils/constants-utils';
 
 export class LoginPage extends CommonPage{
     constructor(page: Page){
@@ -11,8 +12,8 @@ export class LoginPage extends CommonPage{
     }
 
     async login() {
-        await this.inputTextByLable('Email', 'test@gmail.com');
-        await this.inputTextByLable('Password', '1234567890');
+        await this.inputTextByLable('Email', ADMIN_USERNAME);
+        await this.inputTextByLable('Password', ADMIN_PASSWORD);
         await this.clickButtonByLabel('SIGN IN');
     }
 }
